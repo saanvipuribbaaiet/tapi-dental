@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tapi Multispeciality Dental Clinic</title>
+<style>
+  body { font-family: sans-serif; text-align: center; padding: 40px 20px;
+         max-width: 360px; margin: auto; }
+  input { width: 100%; box-sizing: border-box; font-size: 26px; padding: 14px;
+          text-align: center; letter-spacing: 2px; border: 2px solid #888;
+          border-radius: 10px; margin-top: 8px; }
+  button { width: 100%; margin-top: 16px; padding: 16px; font-size: 20px;
+           border: 0; border-radius: 10px; background: #25D366; color: #fff; }
+  #error { color: #b00020; min-height: 24px; }
+  #note { color: #666; font-size: 13px; }
+</style>
+</head>
+<body>
+  <h2 id="heading">Tapi Multispeciality Dental Clinic</h2>
+  <form id="form">
+    <label for="number">Enter your mobile number</label>
+    <input id="number" type="tel" inputmode="numeric" maxlength="10"
+           autocomplete="tel-national" aria-describedby="error">
+    <p id="error" aria-live="polite"></p>
+    <button id="send" type="submit">Send</button>
+  </form>
+  <p id="note">We will contact you about appointments and offers.</p>
+
+<script>
+  var LOG_URL = "https://script.google.com/macros/s/AKfycbxjuEF1HV1wewzduHevQcLJ68orRr_6t7Hm1GvPqq5b-J4_OilrKjhCMwyE_LlSd67c/exec";
+  var $ = function (id) { return document.getElementById(id); };
+
+  $("number").addEventListener("input", function () { $("error").textContent = ""; });
+
+  $("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var number = $("number").value.replace(/\D/g, "").slice(-10);
+    if (!/^[6-9]\d{9}$/.test(number)) {
+      $("error").textContent = "Please enter a valid 10-digit mobile number.";
+      return;
+    }
+    $("send").disabled = true;
+    $("send").textContent = "Sending...";
+    fetch(LOG_URL, {
+      method: "POST",
+      mode: "no-cors",
+      body: new URLSearchParams({ number: number })
+    }).then(function () {
+      $("form").style.display = "none";
+      $("note").style.display = "none";
+      $("heading").textContent = "Thank you! We will contact you soon.";
+    }).catch(function () {
+      $("send").disabled = false;
+      $("send").textContent = "Send";
+      $("error").textContent = "Could not send. Check your internet and try again.";
+    });
+  });
+</script>
+</body>
+</html>
